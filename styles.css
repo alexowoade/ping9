@@ -424,3 +424,17 @@ body.board-mode #staff-button,body.board-mode #operator-panel,body.kiosk-mode #s
   .duel-verdict{font-size:1.7rem}
   .race-strip{height:52px}
 }
+@media(orientation:portrait) and (max-width:700px){
+  body:not(.board-mode) .board-card{display:none}
+  .topbar{gap:6px;margin-bottom:6px}
+  .topbar h1{font-size:2rem}
+  .hud{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+  .hud .metric{padding:7px}
+  canvas#game{height:min(58dvh,150vw);aspect-ratio:auto}
+  .overlay{overflow-y:auto;align-content:start;padding:10px}
+  .overlay h2{font-size:1.7rem}
+  .teach-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .teach-steps li{padding:7px;font-size:.86rem}
+  .controls{position:sticky;bottom:0;background:rgba(5,8,22,.94);padding:8px 0;z-index:5}
+  .rotate-hint{font-size:.92rem}
+}
