@@ -1320,7 +1320,7 @@ function drawQr(canvas, text) {
 function drawQrChallenge() {
   const payload = currentPayload();
   drawQr(qrCanvas, challengeUrl());
-  const gap = payload.ghostGap >= 0 ? `beat ghost by ${payload.ghostGap.toLocaleString()}` : `ghost ahead by ${Math.abs(payload.ghostGap).toLocaleString()}`;
+  const gap = payload.ghostGap >= 0 ? `beat final ghost by ${payload.ghostGap.toLocaleString()}` : `final ghost ahead by ${Math.abs(payload.ghostGap).toLocaleString()}`;
   qrSummary.textContent = `${payload.initials} · ${payload.score.toLocaleString()} points · Grade ${payload.grade} · ${gap}. Weakness: ${payload.weakness || "none recorded"}`;
   qrCard.hidden = false;
 }

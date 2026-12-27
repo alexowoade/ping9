@@ -82,3 +82,8 @@ Alex approved upgrades 7 and 8. PING 9 now carries `.junie/guidelines.md`, a bou
 ## 27 December 2026: JetBrains AI QR test check
 
 Alex ran the QR-check prompt in WebStorm. Screenshot showed Opus 5.6 High Auto under JetBrains AI, not Junie Lite, so this is not recorded as a Junie session. The agent added one QR payload/malformed-hash test, reported 29/29 tests and soak pass, and found a malformed `ghostScore` NaN gap. Muse verified the PC diff and fixed finite-number validation for score, ghost score and delivered routes. Credit balance after the Opus session was not checked in this step.
+
+
+## 27 December 2026: Junie Lite final-ghost wording
+
+Alex ran a bounded Junie Lite session in WebStorm. Screenshot showed Lite label, one file changed (`src/game.mjs` +1/-1), QR summary wording changed to final ghost gap, `npm test` 29 passed and soak 1,000 rounds / 5,000 checks. Exact scope: wording only, no mechanics, payload, UI layout or tests changed by Junie Lite.
