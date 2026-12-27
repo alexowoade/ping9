@@ -1,4 +1,4 @@
-const CACHE = "ping9-v28-offline-1";
+const CACHE = "ping9-v29-offline-1";
 const ASSETS = ["./", "./index.html", "./styles.css", "./src/game.mjs", "./src/logic.mjs", "./src/qrcode.mjs", "./manifest.webmanifest"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
