@@ -1238,7 +1238,7 @@ window.addEventListener("keydown", (event) => {
   if (["arrowleft", "arrowright", "arrowup", "arrowdown", "w", "a", "s", "d"].includes(key)) pointer.active = false;
   if (["arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(key)) event.preventDefault();
   if (key === " ") {
-    if (state.mode === "paused") togglePause();
+    if (state.mode === "paused" || state.mode === "playing") togglePause();
     else if (state.mode === "attract") resetGame();
     else if (state.mode === "finished" && (state.savedScore || !initialsInput.value.trim())) resetGame();
     return;
@@ -1480,20 +1480,16 @@ applySeedButton.addEventListener("click", () => {
   location.href = next.toString();
 });
 exportCsvButton.addEventListener("click", () => {
-  const blob = new Blob([leaderboardCsv(loadLeaderboard(), boothSeed)], { type: "text/csv" });
-  const qrImage = document.createElement("canvas");
-  qrImage.width = 260; qrImage.height = 260;
-  drawQr(qrImage, challengeUrl());
-  cardCtx.drawImage(qrImage, card.width - 330, 250, 260, 260);
-  cardCtx.fillStyle = "#fbbf24";
-  cardCtx.font = "900 24px Inter, system-ui, sans-serif";
-  cardCtx.fillText("Scan same-seed challenge", card.width - 200, 545);
+  const entries = loadLeaderboard();
+  const blob = new Blob([leaderboardCsv(entries, boothSeed)], { type: "text/csv" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = `ping9-scores-${boothSeed}.csv`;
+  document.body.append(link);
   link.click();
-  URL.revokeObjectURL(link.href);
-  operatorStatus.textContent = "Scores CSV exported for this seed.";
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  operatorStatus.textContent = entries.length ? `Scores CSV exported for seed ${boothSeed}.` : `Empty scores CSV exported for seed ${boothSeed}. Save a run first for rows.`;
 });
 async function requestWakeLock() {
   if (!("wakeLock" in navigator)) { operatorStatus.textContent = "Wake lock not supported in this browser."; return false; }
