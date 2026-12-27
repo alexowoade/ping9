@@ -284,3 +284,33 @@ export function touchTarget(x, y, pointerType = "mouse") {
   const lift = pointerType === "touch" ? 72 : 0;
   return { x: clamp(Number(x) || 0, 24, 936), y: clamp((Number(y) || 0) - lift, 24, 516), lift };
 }
+
+export function challengePayload({ initials = "ACE", score = 0, ghostScore = 0, delivered = 0, grade = "-", weakness = "", seed = "daily" } = {}) {
+  const cleanScore = Math.max(0, Math.round(score));
+  const cleanGhost = Math.max(0, Math.round(ghostScore));
+  return {
+    v: 1,
+    initials: cleanInitials(initials),
+    score: cleanScore,
+    ghostScore: cleanGhost,
+    ghostGap: cleanScore - cleanGhost,
+    delivered: Math.max(0, Math.round(delivered)),
+    grade: String(grade || "-").slice(0, 2),
+    weakness: String(weakness || "").slice(0, 120),
+    seed: cleanEventSeed(seed),
+  };
+}
+
+export function challengeHash(payload) {
+  return `#challenge=${encodeURIComponent(JSON.stringify(challengePayload(payload)))}`;
+}
+
+export function parseChallengeHash(hash = "") {
+  try {
+    const raw = new URLSearchParams(String(hash).replace(/^#/, "")).get("challenge");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed?.v !== 1 || !Number.isFinite(parsed.score)) return null;
+    return challengePayload(parsed);
+  } catch { return null; }
+}

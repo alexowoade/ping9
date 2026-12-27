@@ -1,5 +1,7 @@
 import {
   addLeaderboardEntry,
+  challengeHash,
+  challengePayload,
   challengeText,
   cleanEventSeed,
   clamp,
@@ -15,6 +17,7 @@ import {
   leaderboardCsv,
   leaderboardKey,
   nearMissStep,
+  parseChallengeHash,
   nodeScore,
   raceProgress,
   scoreRaceProgress,
@@ -27,6 +30,7 @@ import {
   sortLeaderboard,
   touchTarget,
 } from "./logic.mjs";
+import qrcode from "./qrcode.mjs";
 
 const WIDTH = 960;
 const HEIGHT = 540;
@@ -92,6 +96,9 @@ const eventSeedInput = document.querySelector("#event-seed");
 const applySeedButton = document.querySelector("#apply-seed");
 const exportCsvButton = document.querySelector("#export-csv");
 const wakeLockButton = document.querySelector("#wake-lock");
+const qrCard = document.querySelector("#qr-card");
+const qrCanvas = document.querySelector("#qr-canvas");
+const qrSummary = document.querySelector("#qr-summary");
 let wakeLock = null;
 
 const params = new URLSearchParams(location.search);
@@ -368,6 +375,7 @@ function resetGame() {
   scoreForm.hidden = true;
   resultActions.hidden = true;
   lagReportEl.hidden = true;
+  qrCard.hidden = true;
   microKeyEl.hidden = true;
   document.querySelector("#teach-steps").hidden = true;
   startButton.textContent = "Start run";
@@ -404,6 +412,7 @@ function finishGame(reason) {
   reportWeakness.textContent = `Weakness: ${state.report.weakness}`;
   reportTip.textContent = state.report.tip;
   lagReportEl.hidden = false;
+  drawQrChallenge();
   microKeyEl.hidden = true;
   document.querySelector("#teach-steps").hidden = true;
   overlay.hidden = false;
@@ -1130,6 +1139,7 @@ function showAttract() {
   scoreForm.hidden = true;
   resultActions.hidden = true;
   lagReportEl.hidden = true;
+  qrCard.hidden = true;
   microKeyEl.hidden = false;
   document.querySelector("#teach-steps").hidden = false;
   startButton.textContent = "Start run";
@@ -1273,6 +1283,47 @@ soundButton.addEventListener("click", () => {
   if (soundOn) playTone(660, 0.07, "sine", 0.04);
 });
 
+function currentPayload() {
+  return challengePayload({
+    initials: initialsInput.value || "ACE",
+    score: state.score,
+    ghostScore: state.ghost?.score ?? 0,
+    delivered: state.delivered,
+    grade: state.report?.grade ?? "-",
+    weakness: state.report?.weakness ?? "",
+    seed: boothSeed,
+  });
+}
+function challengeUrl() {
+  const payload = currentPayload();
+  return `${location.origin}${location.pathname}?seed=${encodeURIComponent(boothSeed)}${challengeHash(payload)}`;
+}
+function drawQr(canvas, text) {
+  const qr = qrcode(0, "M");
+  qr.addData(text);
+  qr.make();
+  const count = qr.getModuleCount();
+  const quiet = 4;
+  const scale = Math.floor(canvas.width / (count + quiet * 2));
+  const size = scale * (count + quiet * 2);
+  const offset = Math.floor((canvas.width - size) / 2);
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#050816";
+  for (let row = 0; row < count; row += 1) {
+    for (let col = 0; col < count; col += 1) {
+      if (qr.isDark(row, col)) context.fillRect(offset + (col + quiet) * scale, offset + (row + quiet) * scale, scale, scale);
+    }
+  }
+}
+function drawQrChallenge() {
+  const payload = currentPayload();
+  drawQr(qrCanvas, challengeUrl());
+  const gap = payload.ghostGap >= 0 ? `beat ghost by ${payload.ghostGap.toLocaleString()}` : `ghost ahead by ${Math.abs(payload.ghostGap).toLocaleString()}`;
+  qrSummary.textContent = `${payload.initials} · ${payload.score.toLocaleString()} points · Grade ${payload.grade} · ${gap}. Weakness: ${payload.weakness || "none recorded"}`;
+  qrCard.hidden = false;
+}
 function currentChallenge() {
   return challengeText({
     initials: initialsInput.value || "ACE",
@@ -1284,7 +1335,7 @@ function currentChallenge() {
 
 shareButton.addEventListener("click", async () => {
   const text = currentChallenge();
-  const url = `${location.origin}${location.pathname}?seed=${encodeURIComponent(boothSeed)}`;
+  const url = challengeUrl();
   try {
     if (navigator.share) {
       await navigator.share({ title: "PING 9 challenge", text, url });
@@ -1333,6 +1384,13 @@ cardButton.addEventListener("click", () => {
   cardCtx.font = "900 22px Inter, system-ui, sans-serif";
   cardCtx.fillText("Fan-made hackathon entry · Packet routed via the relay", card.width / 2, 592);
 
+  const qrImage = document.createElement("canvas");
+  qrImage.width = 260; qrImage.height = 260;
+  drawQr(qrImage, challengeUrl());
+  cardCtx.drawImage(qrImage, card.width - 330, 250, 260, 260);
+  cardCtx.fillStyle = "#fbbf24";
+  cardCtx.font = "900 24px Inter, system-ui, sans-serif";
+  cardCtx.fillText("Scan same-seed challenge", card.width - 200, 545);
   const link = document.createElement("a");
   link.download = `ping9-${cleanInitials(initialsInput.value || "ACE").toLowerCase()}-${state.score}.png`;
   link.href = card.toDataURL("image/png");
@@ -1423,6 +1481,13 @@ applySeedButton.addEventListener("click", () => {
 });
 exportCsvButton.addEventListener("click", () => {
   const blob = new Blob([leaderboardCsv(loadLeaderboard(), boothSeed)], { type: "text/csv" });
+  const qrImage = document.createElement("canvas");
+  qrImage.width = 260; qrImage.height = 260;
+  drawQr(qrImage, challengeUrl());
+  cardCtx.drawImage(qrImage, card.width - 330, 250, 260, 260);
+  cardCtx.fillStyle = "#fbbf24";
+  cardCtx.font = "900 24px Inter, system-ui, sans-serif";
+  cardCtx.fillText("Scan same-seed challenge", card.width - 200, 545);
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = `ping9-scores-${boothSeed}.csv`;
@@ -1508,4 +1573,9 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   }).catch(() => {
     operatorStatus.textContent = "Offline cache could not register in this browser.";
   });
+}
+
+const incomingChallenge = parseChallengeHash(location.hash);
+if (incomingChallenge && incomingChallenge.seed === boothSeed) {
+  setStatus(`Challenge from ${incomingChallenge.initials}: ${incomingChallenge.score.toLocaleString()} points, Grade ${incomingChallenge.grade}, ghost gap ${incomingChallenge.ghostGap >= 0 ? "+" : ""}${incomingChallenge.ghostGap.toLocaleString()}. Weakness: ${incomingChallenge.weakness || "none recorded"}. Same seed, beat it.`, 8);
 }

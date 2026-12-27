@@ -72,3 +72,8 @@ Alex approved a rival-audit upgrade pack. PING 9 now teaches on the first screen
 ## 27 December 2026: soak, touch and offline pack
 
 Alex approved adding upgrades 4 to 6. PING 9 now has a 1,000-round logic soak script, optional Playwright browser smoke script, touch target lift above the thumb with coarse-pointer sizing and portrait rotate hint, and a service-worker offline cache with web manifest. Honest boundary: phone play and offline reload still need Alex device checks before public claims are treated as proven.
+
+
+## 27 December 2026: JetBrains evidence and QR lag card
+
+Alex approved upgrades 7 and 8. PING 9 now carries `.junie/guidelines.md`, a bounded Junie Lite QR-check task, and `docs/jetbrains-evidence.md` with exact WebStorm/Claude Agent/Junie scope and screenshot checklist. No Air or Rider claim is made. Results show an offline QR lag-report card and downloadable card QR encoding score, ghost gap, weakness, grade, initials and same-seed challenge in the URL hash, using MIT QR generator code credited in `THIRD_PARTY_NOTICES.md`. Honest boundary: Junie did not write the QR feature; the `.junie` task is for Alex to run and screenshot before any further Junie claim.

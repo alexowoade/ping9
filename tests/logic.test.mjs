@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   addLeaderboardEntry,
+  challengeHash,
+  challengePayload,
   challengeText,
   cleanEventSeed,
   cleanInitials,
@@ -15,6 +17,7 @@ import {
   leaderboardCsv,
   leaderboardKey,
   nearMissStep,
+  parseChallengeHash,
   nodeScore,
   raceProgress,
   scoreRaceProgress,
@@ -232,4 +235,11 @@ test("leaderboard CSV exports ranked seed scores safely", () => {
 test("touch target lifts above thumb and clamps to field", () => {
   assert.deepEqual(touchTarget(480, 400, "touch"), { x: 480, y: 328, lift: 72 });
   assert.deepEqual(touchTarget(10, 20, "mouse"), { x: 24, y: 24, lift: 0 });
+});
+
+test("QR challenge payload keeps score gap weakness grade and seed", () => {
+  const payload = challengePayload({ initials: "ace", score: 2800, ghostScore: 2500, delivered: 2, grade: "B", weakness: "Congestion: 7.0 seconds crawling.", seed: "booth day 1" });
+  assert.equal(payload.ghostGap, 300);
+  assert.deepEqual(parseChallengeHash(challengeHash(payload)), payload);
+  assert.equal(parseChallengeHash("#challenge=not-json"), null);
 });

@@ -56,6 +56,10 @@
             <input id="initials" name="initials" maxlength="3" autocomplete="off" inputmode="text" placeholder="ACE">
             <button type="submit">Save score</button>
           </form>
+          <section id="qr-card" class="qr-card" hidden aria-label="QR lag report challenge card">
+            <canvas id="qr-canvas" width="220" height="220" aria-label="QR code for same-seed challenge"></canvas>
+            <div><h3>Scan lag-report challenge</h3><p id="qr-summary"></p><p class="tiny">Same seed. Same routes. Beat the ghost gap.</p></div>
+          </section>
           <div id="result-actions" class="result-actions" hidden>
             <button id="share-button" type="button">Share challenge</button>
             <button id="card-button" type="button">Download result card</button>
