@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PING 9 is a 60-second booth game about guiding a packet through lag, jitter and packet loss.">
+  <title>PING 9</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="game-card" aria-label="PING 9 game">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Fan-made hackathon entry for Cloud9 × JetBrains</p>
+          <h1>PING <span>9</span></h1>
+        </div>
+        <p class="tagline">Your shot was perfect.<br>But lag ate it.</p>
+      </header>
+
+      <div class="hud" aria-label="Game status">
+        <div><span>Score</span><strong id="score">0</strong></div>
+        <div><span>Time</span><strong id="time">60</strong></div>
+        <div><span>Combo</span><strong id="combo">x1</strong></div>
+        <div><span>Route</span><strong id="route">1</strong></div>
+        <div><span>Integrity</span><strong id="integrity" aria-label="3 integrity points">●●●</strong></div>
+        <div><span id="ghost-title">House Ghost</span><strong id="ghost-status">SET IT</strong></div>
+      </div>
+
+      <div class="stage-wrap">
+        <canvas id="game" width="960" height="540" aria-label="Guide the glowing packet through every signal node and into the server gate."></canvas>
+
+        <div id="overlay" class="overlay">
+          <p id="overlay-kicker" class="overlay-kicker">60 seconds. One packet. No excuses.</p>
+          <h2 id="overlay-title">Beat the lag.</h2>
+          <p id="overlay-copy">Hit 5 blue. Enter the gate. Beat the gold ghost.</p>
+          <div id="micro-key" class="micro-key" aria-label="Game key">
+            <span><b class="key-node">◆</b> HIT 5</span>
+            <span><b class="key-slow">●</b> SLOW</span>
+            <span><b class="key-push">◐</b> PUSH</span>
+            <span><b class="key-avoid">✕</b> AVOID</span>
+            <span><b class="key-ghost">◎</b> GHOST</span>
+          </div>
+          <section id="lag-report" class="lag-report" hidden aria-label="Structured lag report">
+            <h3 id="report-title">Lag report</h3>
+            <p id="report-strength"></p>
+            <p id="report-weakness"></p>
+            <p id="report-tip"></p>
+          </section>
+          <form id="score-form" class="score-form" hidden>
+            <label for="initials">Your initials</label>
+            <input id="initials" name="initials" maxlength="3" autocomplete="off" inputmode="text" placeholder="ACE">
+            <button type="submit">Save score</button>
+          </form>
+          <div id="result-actions" class="result-actions" hidden>
+            <button id="share-button" type="button">Share challenge</button>
+            <button id="card-button" type="button">Download result card</button>
+            <button id="next-button" type="button">Next player</button>
+          </div>
+          <button id="start-button" class="primary" type="button">Start run</button>
+          <p class="tiny">Press Space to start or restart. Press P to pause.</p>
+        </div>
+      </div>
+
+      <footer class="controls">
+        <p id="status" aria-live="polite">Move to steer. Congestion slows you. Jitter pushes you. Black holes break the packet.</p>
+        <div class="control-buttons">
+          <button id="pause-button" type="button">Pause</button>
+          <button id="sound-button" type="button" aria-pressed="true">Sound on</button>
+          <button id="fullscreen-button" type="button">Fullscreen</button>
+          <a id="board-link" href="?board=1" target="_blank" rel="noopener">Booth board</a>
+          <a id="kiosk-link" href="?kiosk=1">Kiosk mode</a>
+        </div>
+      </footer>
+    </section>
+
+    <aside class="board-card" aria-label="Local leaderboard">
+      <p class="eyebrow">Fan-made hackathon entry · Booth board</p>
+      <h2>Beat the ghost</h2>
+      <p id="champion" class="champion">No champion yet. Set the score to beat.</p>
+      <p id="ghost-label" class="ghost-label">No Champion Ghost yet. Finish a run and save initials to set one.</p>
+      <p id="seed-label" class="seed-label"></p>
+      <section class="duel" aria-label="Live ghost duel">
+        <p class="eyebrow">Live ghost duel</p>
+        <p id="duel-verdict" class="duel-verdict">LEVEL</p>
+        <div class="race-strip" aria-hidden="true">
+          <span class="race-gate" style="left:20%">20%</span><span class="race-gate" style="left:40%">40%</span><span class="race-gate" style="left:60%">60%</span><span class="race-gate" style="left:80%">80%</span><span class="race-gate" style="left:98%">100%</span>
+          <i id="race-player" class="race-marker player">9</i><i id="race-ghost" class="race-marker ghost">G</i>
+        </div>
+        <div class="duel-row"><span>Player</span><strong id="duel-player">Waiting</strong></div>
+        <div class="duel-bar" aria-hidden="true"><i id="duel-player-bar"></i><i id="duel-ghost-bar"></i></div>
+        <div class="duel-row"><span id="duel-ghost-name">Ghost</span><strong id="duel-ghost">Waiting</strong></div>
+        <p id="duel-gap" class="duel-gap">Start a run. The crowd watches the gap here.</p>
+        <p id="duel-split" class="duel-split"></p>
+      </section>
+      <section class="forecast" aria-label="Route forecast">
+        <p class="eyebrow">Route forecast</p>
+        <h3 id="forecast-title">Route 1 forecast</h3>
+        <p id="forecast-detail"></p>
+        <p id="forecast-advice"></p>
+      </section>
+      <ol id="leaderboard"></ol>
+      <p id="board-empty" class="board-empty">No runs yet. Set the first score.</p>
+      <button id="clear-board" class="quiet" type="button">Clear local scores</button>
+    </aside>
+  </main>
+
+  <script type="module" src="src/game.mjs"></script>
+</body>
+</html>
