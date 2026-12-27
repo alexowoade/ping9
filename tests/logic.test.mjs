@@ -243,3 +243,25 @@ test("QR challenge payload keeps score gap weakness grade and seed", () => {
   assert.deepEqual(parseChallengeHash(challengeHash(payload)), payload);
   assert.equal(parseChallengeHash("#challenge=not-json"), null);
 });
+
+test("challenge payload keeps every race fact and malformed hashes are rejected", () => {
+  const run = { initials: "ALE", score: 2100, ghostScore: 2500, delivered: 1, grade: "C", weakness: "Packet loss: 1 integrity hit.", seed: "booth-day-1" };
+  const expected = { v: 1, ...run, ghostGap: -400 };
+  assert.deepEqual(challengePayload(run), expected);
+  assert.deepEqual(parseChallengeHash(challengeHash(run)), expected);
+  const encode = (value) => `#challenge=${encodeURIComponent(JSON.stringify(value))}`;
+  const malformed = {
+    "empty hash": "",
+    "missing challenge key": "#seed=booth-day-1",
+    "empty challenge": "#challenge=",
+    "truncated JSON": challengeHash(run).slice(0, -10),
+    "JSON null": encode(null),
+    "missing version": encode({ ...expected, v: undefined }),
+    "unknown version": encode({ ...expected, v: 2 }),
+    "missing score": encode({ ...expected, score: undefined }),
+    "non-numeric score": encode({ ...expected, score: "2100" }),
+    "non-numeric ghost score": encode({ ...expected, ghostScore: "abc" }),
+    "non-numeric delivered": encode({ ...expected, delivered: "1" }),
+  };
+  for (const [name, hash] of Object.entries(malformed)) assert.equal(parseChallengeHash(hash), null, name);
+});

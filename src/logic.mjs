@@ -286,15 +286,15 @@ export function touchTarget(x, y, pointerType = "mouse") {
 }
 
 export function challengePayload({ initials = "ACE", score = 0, ghostScore = 0, delivered = 0, grade = "-", weakness = "", seed = "daily" } = {}) {
-  const cleanScore = Math.max(0, Math.round(score));
-  const cleanGhost = Math.max(0, Math.round(ghostScore));
+  const cleanScore = Number.isFinite(score) ? Math.max(0, Math.round(score)) : 0;
+  const cleanGhost = Number.isFinite(ghostScore) ? Math.max(0, Math.round(ghostScore)) : 0;
   return {
     v: 1,
     initials: cleanInitials(initials),
     score: cleanScore,
     ghostScore: cleanGhost,
     ghostGap: cleanScore - cleanGhost,
-    delivered: Math.max(0, Math.round(delivered)),
+    delivered: Number.isFinite(delivered) ? Math.max(0, Math.round(delivered)) : 0,
     grade: String(grade || "-").slice(0, 2),
     weakness: String(weakness || "").slice(0, 120),
     seed: cleanEventSeed(seed),
@@ -310,7 +310,7 @@ export function parseChallengeHash(hash = "") {
     const raw = new URLSearchParams(String(hash).replace(/^#/, "")).get("challenge");
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed?.v !== 1 || !Number.isFinite(parsed.score)) return null;
+    if (parsed?.v !== 1 || !Number.isFinite(parsed.score) || !Number.isFinite(parsed.ghostScore) || !Number.isFinite(parsed.delivered)) return null;
     return challengePayload(parsed);
   } catch { return null; }
 }

@@ -77,3 +77,8 @@ Alex approved adding upgrades 4 to 6. PING 9 now has a 1,000-round logic soak sc
 ## 27 December 2026: JetBrains evidence and QR lag card
 
 Alex approved upgrades 7 and 8. PING 9 now carries `.junie/guidelines.md`, a bounded Junie Lite QR-check task, and `docs/jetbrains-evidence.md` with exact WebStorm/Claude Agent/Junie scope and screenshot checklist. No Air or Rider claim is made. Results show an offline QR lag-report card and downloadable card QR encoding score, ghost gap, weakness, grade, initials and same-seed challenge in the URL hash, using MIT QR generator code credited in `THIRD_PARTY_NOTICES.md`. Honest boundary: Junie did not write the QR feature; the `.junie` task is for Alex to run and screenshot before any further Junie claim.
+
+
+## 27 December 2026: JetBrains AI QR test check
+
+Alex ran the QR-check prompt in WebStorm. Screenshot showed Opus 5.6 High Auto under JetBrains AI, not Junie Lite, so this is not recorded as a Junie session. The agent added one QR payload/malformed-hash test, reported 29/29 tests and soak pass, and found a malformed `ghostScore` NaN gap. Muse verified the PC diff and fixed finite-number validation for score, ghost score and delivered routes. Credit balance after the Opus session was not checked in this step.
