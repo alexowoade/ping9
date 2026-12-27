@@ -413,3 +413,14 @@ body.board-mode #staff-button,body.board-mode #operator-panel,body.kiosk-mode #s
 .qr-card{display:flex;gap:16px;align-items:center;justify-content:center;width:min(680px,100%);padding:14px;border:1px solid rgba(251,191,36,.45);border-radius:18px;background:rgba(3,7,18,.78);text-align:left}
 .qr-card[hidden]{display:none}.qr-card canvas{width:150px;height:150px;background:#fff;border-radius:12px;padding:8px}.qr-card h3{margin:0 0 6px;color:var(--amber)}
 @media(max-width:700px){.qr-card{flex-direction:column;text-align:center}.qr-card canvas{width:132px;height:132px}}
+@media(orientation:portrait) and (max-width:700px){
+  .shell{width:100%;padding:8px;gap:10px}
+  .game-card,.board-card{padding:12px}
+  .stage-wrap,.stage{width:100%}
+  canvas#game{width:100%;height:auto;aspect-ratio:16/9;display:block}
+  .controls,.button-row,.top-actions{flex-wrap:wrap}
+  button,a.button{min-height:48px}
+  .board-card{max-height:none;overflow:visible}
+  .duel-verdict{font-size:1.7rem}
+  .race-strip{height:52px}
+}
