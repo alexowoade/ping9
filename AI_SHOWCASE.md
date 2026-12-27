@@ -62,3 +62,13 @@ On 26 December 2026 Alex took four screenshots and ran a read-only Claude Agent 
 V17 browser check found route-progress race markers could read opposite to the score verdict, so v17.1 changed the strip to score progress, kept the instruction visible on short screens, and moved the duel above duplicate board text.
 
 On 26 December 2026 Alex ran a genuine Junie session inside WebStorm 2026.3.2 on PING 9 at `~/ping9`. Junie added the pure `ghostRenderState()` helper in `src/logic.mjs`, used it in `drawGhost()`, added `drawKeyboardIntent()` cyan chevron feedback in `src/game.mjs`, and added three unit tests in `tests/logic.test.mjs`. Alex verified `npm test` on his PC: 23/23 pass. Muse browser-checked attract demo ghost, mouse lag tether, keyboard control with parked mouse, ghost body/pill route behaviour, and race-strip verdict agreement. Honest boundary: Junie did not build PING 9 from the start; WebStorm, Claude Agent read-only audits, and Junie each did the exact work recorded here.
+
+
+## 27 December 2026: teach and booth ops pack
+
+Alex approved a rival-audit upgrade pack. PING 9 now teaches on the first screen in four steps, labels Route as Level, shows gate state as taken/5 LOCKED or 5/5 OPEN, and hides staff booth controls with event seed, CSV export, wake lock and protected clear. Board and kiosk modes hide staff controls. Tests cover teach steps, event-seed cleaning and CSV export.
+
+
+## 27 December 2026: soak, touch and offline pack
+
+Alex approved adding upgrades 4 to 6. PING 9 now has a 1,000-round logic soak script, optional Playwright browser smoke script, touch target lift above the thumb with coarse-pointer sizing and portrait rotate hint, and a service-worker offline cache with web manifest. Honest boundary: phone play and offline reload still need Alex device checks before public claims are treated as proven.

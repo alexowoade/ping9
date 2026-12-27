@@ -6,6 +6,8 @@
   <meta name="description" content="PING 9 is a 60-second booth game about guiding a packet through lag, jitter and packet loss.">
   <title>PING 9</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#050816">
 </head>
 <body>
   <main class="shell">
@@ -22,23 +24,25 @@
         <div><span>Score</span><strong id="score">0</strong></div>
         <div><span>Time</span><strong id="time">60</strong></div>
         <div><span>Combo</span><strong id="combo">x1</strong></div>
-        <div><span>Route</span><strong id="route">1</strong></div>
+        <div><span>Route = Level</span><strong id="route">1</strong></div>
         <div><span>Integrity</span><strong id="integrity" aria-label="3 integrity points">●●●</strong></div>
         <div><span id="ghost-title">House Ghost</span><strong id="ghost-status">SET IT</strong></div>
       </div>
 
+      <p class="rotate-hint">Phone tip: turn landscape. Touch target lifts above your thumb.</p>
       <div class="stage-wrap">
         <canvas id="game" width="960" height="540" aria-label="Guide the glowing packet through every signal node and into the server gate."></canvas>
 
         <div id="overlay" class="overlay">
           <p id="overlay-kicker" class="overlay-kicker">60 seconds. One packet. No excuses.</p>
           <h2 id="overlay-title">Beat the lag.</h2>
-          <p id="overlay-copy">Hit 5 blue. Enter the gate. Beat the gold ghost.</p>
+          <p id="overlay-copy">Steer packet. Hit 5 blue. Enter green gate. Beat gold ghost.</p>
+          <ol id="teach-steps" class="teach-steps" aria-label="How to play in five seconds"><li><b>1</b> Steer cyan packet</li><li><b>2</b> Hit 5 blue nodes</li><li><b>3</b> Gate opens 5/5</li><li><b>4</b> Race gold ghost score</li></ol>
           <div id="micro-key" class="micro-key" aria-label="Game key">
             <span><b class="key-node">◆</b> HIT 5</span>
             <span><b class="key-slow">●</b> SLOW</span>
             <span><b class="key-push">◐</b> PUSH</span>
-            <span><b class="key-avoid">✕</b> AVOID</span>
+            <span><b class="key-avoid">✕</b> LOSS AVOID</span>
             <span><b class="key-ghost">◎</b> GHOST</span>
           </div>
           <section id="lag-report" class="lag-report" hidden aria-label="Structured lag report">
@@ -58,7 +62,7 @@
             <button id="next-button" type="button">Next player</button>
           </div>
           <button id="start-button" class="primary" type="button">Start run</button>
-          <p class="tiny">Press Space to start or restart. Press P to pause.</p>
+          <p class="tiny">Mouse, touch, WASD or arrows steer. Space starts. P pauses. Each Route is a harder Level.</p>
         </div>
       </div>
 
@@ -101,7 +105,18 @@
       </section>
       <ol id="leaderboard"></ol>
       <p id="board-empty" class="board-empty">No runs yet. Set the first score.</p>
-      <button id="clear-board" class="quiet" type="button">Clear local scores</button>
+      <button id="staff-button" class="quiet" type="button" aria-expanded="false">Staff booth controls</button>
+      <section id="operator-panel" class="operator-panel" hidden aria-label="Staff booth controls">
+        <h3>Staff booth controls</h3>
+        <p id="operator-status">Wake lock, CSV export, event seed and protected clear.</p>
+        <label>Event seed <input id="event-seed" maxlength="40" autocomplete="off"></label>
+        <div class="operator-actions">
+          <button id="apply-seed" type="button">Apply seed</button>
+          <button id="export-csv" type="button">Export scores CSV</button>
+          <button id="wake-lock" type="button">Keep screen awake</button>
+        </div>
+        <button id="clear-board" class="quiet danger" type="button">Clear local scores</button>
+      </section>
     </aside>
   </main>
 

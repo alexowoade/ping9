@@ -264,3 +264,23 @@ export function scoreRaceProgress(score = 0, ghostScore = 0, ghostFinalScore = 0
   const scale = Math.max(1000, Number(score) || 0, Number(ghostScore) || 0, Number(ghostFinalScore) || 0) * 1.12;
   return clamp((Number(score) || 0) / scale, 0, 1);
 }
+
+export function cleanEventSeed(value, fallback = "daily") {
+  const cleaned = String(value ?? "").trim().replace(/[^A-Za-z0-9._-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  return cleaned || fallback;
+}
+
+export function leaderboardCsv(entries = [], seed = "") {
+  const rows = [["rank", "initials", "score", "routes_delivered", "seed", "date"]];
+  sortLeaderboard(entries).forEach((entry, index) => rows.push([index + 1, entry.initials, entry.score, entry.routes, seed, entry.date ?? ""]));
+  return rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n") + "\n";
+}
+
+export function teachSteps() {
+  return ["Steer cyan packet", "Hit 5 blue nodes", "Gate opens at 5/5", "Race gold ghost score"];
+}
+
+export function touchTarget(x, y, pointerType = "mouse") {
+  const lift = pointerType === "touch" ? 72 : 0;
+  return { x: clamp(Number(x) || 0, 24, 936), y: clamp((Number(y) || 0) - lift, 24, 516), lift };
+}

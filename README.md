@@ -27,7 +27,9 @@ Built for Cloud9 x JetBrains: Sky's The Limit Hackathon 2026, Category 3: Event 
 - Finish with a booth rank, result title, shareable challenge and downloadable result card.
 - Press Space for an instant restart and P to pause.
 
-Open `?board=1` on a second monitor for the live duel and booth leaderboard view. Open `?kiosk=1` for booth operation; the game returns to attract mode after a finished or paused run is left alone for 45 seconds. Scores stay on the local machine, so the game keeps working without Wi-Fi after it has loaded.
+First screen teaches in five seconds: steer cyan packet, hit 5 blue nodes, gate opens at 5/5, race gold ghost score. Each Route is a harder Level. Staff booth controls hide CSV export, event seed, wake lock and protected two-click clear; board and kiosk modes hide staff controls.
+
+Open `?board=1` on a second monitor for the live duel and booth leaderboard view. Open `?kiosk=1` for booth operation; the game returns to attract mode after a finished or paused run is left alone for 45 seconds. Scores stay on the local machine. Load once online and the service worker caches the game shell for offline booth reload. Touch steering lifts the target above the thumb; phones should use landscape. Proof commands: `npm test`, `npm run soak`, optional `npm run smoke` after Playwright install.
 
 ## Run locally
 

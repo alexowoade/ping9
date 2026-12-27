@@ -1,0 +1,9 @@
+{
+  "name": "PING 9",
+  "short_name": "PING 9",
+  "start_url": "./?kiosk=1",
+  "display": "fullscreen",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "description": "60-second booth game: steer packet, hit 5 blue, enter gate, beat gold ghost."
+}

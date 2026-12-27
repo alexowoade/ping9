@@ -1,6 +1,7 @@
 import {
   addLeaderboardEntry,
   challengeText,
+  cleanEventSeed,
   clamp,
   cleanInitials,
   deliveryScore,
@@ -11,6 +12,7 @@ import {
   ghostRenderState,
   houseGhost,
   lagReport,
+  leaderboardCsv,
   leaderboardKey,
   nearMissStep,
   nodeScore,
@@ -23,6 +25,7 @@ import {
   seededRandom,
   shouldReplaceGhost,
   sortLeaderboard,
+  touchTarget,
 } from "./logic.mjs";
 
 const WIDTH = 960;
@@ -82,12 +85,20 @@ const duelVerdictEl = document.querySelector("#duel-verdict");
 const duelSplitEl = document.querySelector("#duel-split");
 const racePlayerEl = document.querySelector("#race-player");
 const raceGhostEl = document.querySelector("#race-ghost");
+const staffButton = document.querySelector("#staff-button");
+const operatorPanel = document.querySelector("#operator-panel");
+const operatorStatus = document.querySelector("#operator-status");
+const eventSeedInput = document.querySelector("#event-seed");
+const applySeedButton = document.querySelector("#apply-seed");
+const exportCsvButton = document.querySelector("#export-csv");
+const wakeLockButton = document.querySelector("#wake-lock");
+let wakeLock = null;
 
 const params = new URLSearchParams(location.search);
 const today = new Date();
 const dailySeed = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-const boothSeed = (params.get("seed") || dailySeed).slice(0, 40);
-seedLabel.textContent = `Fair route seed: ${boothSeed}. Every player gets the same routes.`;
+const boothSeed = cleanEventSeed(params.get("seed") || dailySeed, dailySeed);
+seedLabel.textContent = `Fair route seed: ${boothSeed}. Every player gets the same routes. Each Route is a harder Level.`;
 const STORAGE_KEY = leaderboardKey(boothSeed);
 boardLink.href = `?board=1&seed=${encodeURIComponent(boothSeed)}`;
 kioskLink.href = `?kiosk=1&seed=${encodeURIComponent(boothSeed)}`;
@@ -358,6 +369,7 @@ function resetGame() {
   resultActions.hidden = true;
   lagReportEl.hidden = true;
   microKeyEl.hidden = true;
+  document.querySelector("#teach-steps").hidden = true;
   startButton.textContent = "Start run";
   const champion = loadLeaderboard()[0];
   setStatus(state.ghost
@@ -393,6 +405,7 @@ function finishGame(reason) {
   reportTip.textContent = state.report.tip;
   lagReportEl.hidden = false;
   microKeyEl.hidden = true;
+  document.querySelector("#teach-steps").hidden = true;
   overlay.hidden = false;
   overlay.classList.add("finished");
   const beatGhost = state.score > (state.ghost?.score ?? 0);
@@ -852,8 +865,7 @@ function drawEndpoints(now) {
     ctx.fill();
   }
   const taken = state.nodes.filter((node) => node.taken).length;
-  label(WIDTH - 53, HEIGHT / 2 + 58, `${taken}/5`, unlocked ? "#a7f3d0" : "#e2e8f0", 16);
-  label(WIDTH - 53, HEIGHT / 2 + 82, unlocked ? "OPEN" : "LOCKED", unlocked ? "#a7f3d0" : "#94a3b8", 13);
+  label(WIDTH - 53, HEIGHT / 2 + 86, unlocked ? "5/5 OPEN" : `${taken}/5 LOCKED`, unlocked ? "#a7f3d0" : "#cbd5e1", 16);
   if (unlocked) {
     const shift = Math.sin(now / 150) * 5;
     label(WIDTH - 118 + shift, HEIGHT / 2, "››", "#34d399", 42);
@@ -1114,18 +1126,19 @@ function showAttract() {
   overlay.classList.remove("finished");
   overlayKicker.textContent = "60 seconds. One packet. No excuses.";
   overlayTitle.textContent = "Beat the lag.";
-  overlayCopy.textContent = "Hit 5 blue. Enter the gate. Beat the gold ghost.";
+  overlayCopy.textContent = "Steer packet. Hit 5 blue. Enter green gate. Beat gold ghost.";
   scoreForm.hidden = true;
   resultActions.hidden = true;
   lagReportEl.hidden = true;
   microKeyEl.hidden = false;
+  document.querySelector("#teach-steps").hidden = false;
   startButton.textContent = "Start run";
   const champion = loadLeaderboard()[0];
   setStatus(state.ghost
     ? `Race the ${state.ghost.kind === "house" ? "House" : "Champion"} Ghost ${state.ghost.initials} on ${state.ghost.score.toLocaleString()}. Same fair seed for every player.`
     : champion
       ? `Champion to beat: ${champion.initials} on ${champion.score.toLocaleString()}. Same fair seed for every player.`
-      : "Move to steer. Congestion slows you. Jitter pushes you. Black holes break the packet.");
+      : "Steer cyan packet. Hit 5 blue, gate opens 5/5, race gold ghost. Pink slows, violet pushes, red-black LOSS breaks packet.");
   updateHud();
   broadcastDuel(true);
 }
@@ -1396,6 +1409,41 @@ scoreForm.addEventListener("submit", (event) => {
     : `${entry.initials} saved with ${entry.score.toLocaleString()} points. Next fan, press Space.`);
 });
 
+eventSeedInput.value = boothSeed;
+staffButton.addEventListener("click", () => {
+  operatorPanel.hidden = !operatorPanel.hidden;
+  staffButton.setAttribute("aria-expanded", String(!operatorPanel.hidden));
+  operatorStatus.textContent = `Seed ${boothSeed}. Scores stored locally, top 10 only. Clear needs two clicks.`;
+});
+applySeedButton.addEventListener("click", () => {
+  const nextSeed = cleanEventSeed(eventSeedInput.value, dailySeed);
+  const next = new URL(location.href);
+  next.searchParams.set("seed", nextSeed);
+  location.href = next.toString();
+});
+exportCsvButton.addEventListener("click", () => {
+  const blob = new Blob([leaderboardCsv(loadLeaderboard(), boothSeed)], { type: "text/csv" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `ping9-scores-${boothSeed}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  operatorStatus.textContent = "Scores CSV exported for this seed.";
+});
+async function requestWakeLock() {
+  if (!("wakeLock" in navigator)) { operatorStatus.textContent = "Wake lock not supported in this browser."; return false; }
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLockButton.textContent = "Screen awake on";
+    operatorStatus.textContent = "Screen wake lock on for booth play.";
+    wakeLock.addEventListener("release", () => { wakeLockButton.textContent = "Keep screen awake"; });
+    return true;
+  } catch { operatorStatus.textContent = "Wake lock was blocked. Keep booth plugged in and disable sleep manually."; return false; }
+}
+wakeLockButton.addEventListener("click", requestWakeLock);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && (params.get("kiosk") === "1" || document.fullscreenElement)) requestWakeLock(); });
+if (params.get("kiosk") === "1") requestWakeLock();
+
 clearBoardButton.addEventListener("click", () => {
   const now = performance.now();
   if (now > state.clearArmedUntil) {
@@ -1453,3 +1501,11 @@ window.addEventListener("keydown", (event) => {
 window.addEventListener("keyup", (event) => {
   if (event.key === "Escape") exitBoothFullscreen();
 }, true);
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("./service-worker.js").then(() => {
+    operatorStatus.textContent = `Offline cache ready for seed ${boothSeed}. Load once online, then booth reload works offline.`;
+  }).catch(() => {
+    operatorStatus.textContent = "Offline cache could not register in this browser.";
+  });
+}

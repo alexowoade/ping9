@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   addLeaderboardEntry,
   challengeText,
+  cleanEventSeed,
   cleanInitials,
   deliveryScore,
   gateSplit,
@@ -11,6 +12,7 @@ import {
   ghostRenderState,
   houseGhost,
   lagReport,
+  leaderboardCsv,
   leaderboardKey,
   nearMissStep,
   nodeScore,
@@ -21,6 +23,8 @@ import {
   resultTitle,
   routePlan,
   seededRandom,
+  teachSteps,
+  touchTarget,
   shouldReplaceGhost,
   sortLeaderboard,
 } from "../src/logic.mjs";
@@ -208,4 +212,24 @@ test("race progress moves by route, nodes and packet position", () => {
 test("score race strip always puts the score leader ahead", () => {
   assert.ok(scoreRaceProgress(5570, 2487, 2500) > scoreRaceProgress(2487, 5570, 2500));
   assert.equal(scoreRaceProgress(1000, 1000, 2500), scoreRaceProgress(1000, 1000, 2500));
+});
+
+test("teach steps answer goal gate and ghost in order", () => {
+  assert.deepEqual(teachSteps(), ["Steer cyan packet", "Hit 5 blue nodes", "Gate opens at 5/5", "Race gold ghost score"]);
+});
+
+test("event seed is cleaned for booth links", () => {
+  assert.equal(cleanEventSeed(" Cloud9 Booth Day 1! "), "Cloud9-Booth-Day-1");
+  assert.equal(cleanEventSeed("!!!", "daily"), "daily");
+});
+
+test("leaderboard CSV exports ranked seed scores safely", () => {
+  const csv = leaderboardCsv([{ initials: "ACE", score: 2500, routes: 2, date: "2026-12-27" }], "booth-day-1");
+  assert.match(csv, /"rank","initials","score","routes_delivered","seed","date"/);
+  assert.match(csv, /"1","ACE","2500","2","booth-day-1","2026-12-27"/);
+});
+
+test("touch target lifts above thumb and clamps to field", () => {
+  assert.deepEqual(touchTarget(480, 400, "touch"), { x: 480, y: 328, lift: 72 });
+  assert.deepEqual(touchTarget(10, 20, "mouse"), { x: 24, y: 24, lift: 0 });
 });
